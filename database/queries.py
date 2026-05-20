@@ -78,7 +78,7 @@ def get_recent_transactions(user_id: int, limit: int = 10, date_from: str = None
     conn = get_db()
     cursor = conn.cursor()
 
-    query = "SELECT date, description, category, amount FROM expenses WHERE user_id = ?"
+    query = "SELECT id, date, description, category, amount FROM expenses WHERE user_id = ?"
     params = [user_id]
     query, params = _apply_date_filters(query, params, date_from, date_to)
 
@@ -89,7 +89,7 @@ def get_recent_transactions(user_id: int, limit: int = 10, date_from: str = None
     rows = cursor.fetchall()
     conn.close()
     return [
-        {"date": _fmt_date(row["date"]), "description": row["description"], "category": row["category"], "amount": _fmt(row["amount"])}
+        {"id": row["id"], "date": _fmt_date(row["date"]), "description": row["description"], "category": row["category"], "amount": _fmt(row["amount"])}
         for row in rows
     ]
 
@@ -136,6 +136,28 @@ def insert_expense(user_id: int, amount: float, category: str, date: str, descri
         cursor.execute(
             "INSERT INTO expenses (user_id, amount, category, date, description) VALUES (?, ?, ?, ?, ?)",
             (user_id, amount, category, date, description)
+        )
+        conn.commit()
+
+
+def get_expense_by_id(expense_id: int, user_id: int):
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT id, amount, category, date, description FROM expenses WHERE id = ? AND user_id = ?",
+        (expense_id, user_id)
+    )
+    row = cursor.fetchone()
+    conn.close()
+    return row
+
+
+def update_expense(expense_id: int, user_id: int, amount: float, category: str, date: str, description: str = None):
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE expenses SET amount = ?, category = ?, date = ?, description = ? WHERE id = ? AND user_id = ?",
+            (amount, category, date, description, expense_id, user_id)
         )
         conn.commit()
 

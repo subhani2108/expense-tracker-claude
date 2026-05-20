@@ -1,7 +1,7 @@
-from flask import Flask, render_template, request, redirect, session, flash, url_for
+from flask import Flask, render_template, request, redirect, session, flash, url_for, abort
 from werkzeug.security import generate_password_hash, check_password_hash
 from database.db import get_db, init_db, seed_db
-from database.queries import get_user_by_id, get_summary_stats, get_recent_transactions, get_category_breakdown, insert_expense
+from database.queries import get_user_by_id, get_summary_stats, get_recent_transactions, get_category_breakdown, insert_expense, get_expense_by_id, update_expense
 from datetime import datetime, date, timedelta
 from dateutil.relativedelta import relativedelta
 
@@ -238,9 +238,63 @@ def add_expense():
     return render_template("add_expense.html", categories=EXPENSE_CATEGORIES)
 
 
-@app.route("/expenses/<int:id>/edit")
+@app.route("/expenses/<int:id>/edit", methods=["GET", "POST"])
 def edit_expense(id):
-    return "Edit expense — coming in Step 8"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    user_id = session["user_id"]
+    expense = get_expense_by_id(id, user_id)
+
+    if expense is None:
+        abort(404)
+
+    if request.method == "POST":
+        amount_str = request.form.get("amount", "").strip()
+        category = request.form.get("category", "").strip()
+        date_str = request.form.get("date", "").strip()
+        description = request.form.get("description", "").strip()
+
+        error = None
+        amount = None
+
+        # Validation
+        try:
+            amount = float(amount_str)
+            if amount <= 0:
+                error = "Please enter a valid positive amount."
+        except ValueError:
+            error = "Please enter a valid positive amount."
+
+        if not error and category not in EXPENSE_CATEGORIES:
+            error = "Please select a valid category."
+
+        if not error and not date_str:
+            error = "Please select a date."
+
+        if not error:
+            try:
+                datetime.strptime(date_str, "%Y-%m-%d")
+            except ValueError:
+                error = "Invalid date format."
+
+        if error:
+            flash(error, "error")
+            return render_template(
+                "edit_expense.html",
+                categories=EXPENSE_CATEGORIES,
+                expense={"id": id, "amount": amount_str, "category": category, "date": date_str, "description": description}
+            )
+
+        # Store None if description is empty
+        desc_value = description if description else None
+
+        update_expense(id, user_id, amount, category, date_str, desc_value)
+        flash("Expense updated successfully!", "success")
+        return redirect(url_for("profile"))
+
+    # GET request
+    return render_template("edit_expense.html", expense=expense, categories=EXPENSE_CATEGORIES)
 
 
 @app.route("/expenses/<int:id>/delete")
