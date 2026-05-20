@@ -70,6 +70,7 @@
                 <span class="tx-desc">{{ tx.description }}</span>
                 <span class="badge badge-{{ tx.category|lower }}">{{ tx.category }}</span>
                 <span class="tx-amount">{{ tx.amount }}</span>
+                <a href="/expenses/{{ tx.id }}/edit" class="tx-edit-link" style="margin-left: auto; font-size: 0.8rem; color: var(--text-muted);">Edit</a>
             </div>
             {% endfor %}
         </div>
