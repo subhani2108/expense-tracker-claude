@@ -161,3 +161,13 @@ def update_expense(expense_id: int, user_id: int, amount: float, category: str, 
         )
         conn.commit()
 
+
+def delete_expense(expense_id: int, user_id: int):
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "DELETE FROM expenses WHERE id = ? AND user_id = ?",
+            (expense_id, user_id)
+        )
+        conn.commit()
+
