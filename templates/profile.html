@@ -71,7 +71,7 @@
                 <span class="badge badge-{{ tx.category|lower }}">{{ tx.category }}</span>
                 <span class="tx-amount">{{ tx.amount }}</span>
                 <a href="/expenses/{{ tx.id }}/edit" class="tx-edit-link" style="margin-left: auto; font-size: 0.8rem; color: var(--text-muted);">Edit</a>
-                <form method="POST" action="{{ url_for('delete_expense', id=tx.id) }}" class="delete-form"
+                <form method="POST" action="{{ url_for('delete_expense_route', id=tx.id) }}" class="delete-form"
                       onsubmit="return confirm('Delete this expense?')">
                     <button type="submit" class="btn-delete">Delete</button>
                 </form>

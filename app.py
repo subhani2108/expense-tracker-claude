@@ -298,7 +298,7 @@ def edit_expense(id):
 
 
 @app.route("/expenses/<int:id>/delete", methods=["POST"])
-def delete_expense(id):
+def delete_expense_route(id):
     if not session.get("user_id"):
         return redirect(url_for("login"))
 
